@@ -20,5 +20,13 @@ public class Main{
         JFrame login = new StartFrame(userStore, vehicleStore, jobStore, server);
         login.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         login.setVisible(true);
+
+        // try catch for db connection
+        try (java.sql.Connection connection = storage.Database.getConnection()) {
+            System.out.println("connected to " + connection.getCatalog());
+        } catch (java.sql.SQLException e) {
+            System.out.println("database error: " + e.getMessage());
+        }
+
     }
 }
