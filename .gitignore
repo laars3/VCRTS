@@ -12,3 +12,5 @@ jobs.csv
 .DS_Store
 
 production/
+
+db.properties
