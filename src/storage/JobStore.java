@@ -4,18 +4,20 @@ import entity.User;
 import entity.Job;
 import entity.JobOwner;
 
-import java.io.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import security.AccessControl;
 import validation.InputValidator;
 
 // holds submitted job while app runs
 public final class JobStore {
     private final UserStore users;
-    private static final String FILE_NAME = "jobs.csv";
 
     // job id -> job
     // linked so jobs come back in arrival order, priority ties depend on it
@@ -64,60 +66,58 @@ public final class JobStore {
         return true;
     }
 
-    // reads jobs.csv: id,owner,type,duration,deadline,priority,status
-    // lines are in arrival order, which the LinkedHashMap keeps
+    // Load jobs from the database.
     private void loadJobs() {
-        // nothing saved yet on a first run, the file is made on the first save
-        if (!new File(FILE_NAME).exists()) {
-            return;
-        }
+        String sql = "SELECT * FROM jobs";
 
-        try (BufferedReader in = new BufferedReader(new FileReader(FILE_NAME))) {
-            String line;
-            while ((line = in.readLine()) != null) {
-                String[] parts = line.split(",", -1);
-                if (parts.length != 7) continue;
+        try (Connection connection = Database.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql);
+                ResultSet results = statement.executeQuery()) {
 
-                try {
-                    String id = parts[0].trim();
-                    String ownerId = parts[1].trim();
-                    String type = parts[2].trim();
-                    double duration = Double.parseDouble(parts[3].trim());
-                    String deadline = parts[4].trim();
-                    int priority = Integer.parseInt(parts[5].trim());
-                    String status = parts[6].trim();
+            while (results.next()) {
+                String id = results.getString("id");
+                String owner = results.getString("owner");
+                String type = results.getString("type");
+                double duration = results.getDouble("duration");
+                String deadline = results.getString("deadline");
+                int priority = results.getInt("priority");
+                String status = results.getString("status");
 
-                    Job job = new Job(id, ownerId, type, duration, deadline, priority, status);
-                    jobs.put(key(id), job);
-
-                } catch (NumberFormatException e) {
-                    System.err.println("Skipping corrupted data line (invalid numeric format): " + line);
-                }
+                Job job = new Job(id, owner, type, duration, deadline,
+                        priority, status);
+                jobs.put(key(id), job);
             }
-
-        } catch (IOException e) {
-            System.err.println("Error reading file: " + FILE_NAME + " " + e.getMessage());
+        } catch (SQLException e) {
+            System.err.println("Error loading jobs from database: "
+                    + e.getMessage());
         }
     }
 
-    // adds one job to the end of jobs.csv
+    // Add a job to the database.
     private boolean saveJob(Job job) {
-        try (BufferedWriter out = new BufferedWriter(new FileWriter(FILE_NAME, true))) {
-            String line = String.join(
-                    ",",
-                    job.getId(),
-                    job.getOwnerId(),
-                    job.getType(),
-                    String.valueOf(job.getDuration()),
-                    job.getDeadline(),
-                    String.valueOf(job.getPriority()),
-                    job.getStatus()
-            );
-            out.write(line);
-            out.newLine();
+        String sql = "INSERT INTO jobs "
+                + "(id, owner, type, duration, deadline, priority, status) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection connection = Database.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, job.getId());
+            statement.setString(2, job.getOwnerId());
+            statement.setString(3, job.getType());
+            statement.setDouble(4, job.getDuration());
+            statement.setString(5, job.getDeadline());
+            statement.setInt(6, job.getPriority());
+            statement.setString(7, job.getStatus());
+            statement.executeUpdate();
             return true;
-        } catch (IOException e) {
-            System.err.println("Error writing file: " + FILE_NAME + " " + e.getMessage());
+        } catch (SQLException e) {
+            if (e.getErrorCode() == 1062 || "23000".equals(e.getSQLState())) {
+                System.err.println("Job ID already exists in database: "
+                        + job.getId());
+            } else {
+                System.err.println("Error saving job to database: "
+                        + e.getMessage());
+            }
             return false;
         }
     }
@@ -142,10 +142,38 @@ public final class JobStore {
         double hours = Double.parseDouble(duration.trim());
         Job updated = new Job(old.getId(), old.getOwnerId(), type, hours, deadline,
                 old.getPriority(), old.getStatus());
-        if (!saveJob(updated)) return false;
+        if (!updateJob(updated)) return false;
 
         jobs.put(key(id), updated);
         return true;
+    }
+
+    // Update the editable fields of an existing pending job.
+    private boolean updateJob(Job job) {
+        String sql = "UPDATE jobs SET type = ?, duration = ?, deadline = ? "
+                + "WHERE id = ? AND owner = ? AND status = ?";
+
+        try (Connection connection = Database.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, job.getType());
+            statement.setDouble(2, job.getDuration());
+            statement.setString(3, job.getDeadline());
+            statement.setString(4, job.getId());
+            statement.setString(5, job.getOwnerId());
+            statement.setString(6, job.getStatus());
+
+            if (statement.executeUpdate() == 1) {
+                return true;
+            }
+
+            System.err.println("Job was not updated in database: "
+                    + job.getId());
+            return false;
+        } catch (SQLException e) {
+            System.err.println("Error updating job in database: "
+                    + e.getMessage());
+            return false;
+        }
     }
 
     // finds one job, null if not found or the user can't see it
