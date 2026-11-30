@@ -3,7 +3,8 @@ package storage;
 import entity.User;
 import entity.Vehicle;
 
-import java.io.*;
+
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Locale;
@@ -15,7 +16,6 @@ public final class VehicleStore {
     private final HashMap<String, Vehicle> vehicles =
             new HashMap<String, Vehicle>();
 
-    private static final String FILE_NAME = "vehicles.csv";
 
     public VehicleStore(UserStore users) {
         if (users == null) {
@@ -26,70 +26,56 @@ public final class VehicleStore {
         loadVehicles();
     }
     private void loadVehicles() {
-        // nothing saved yet on a first run, the file is made on the first save
-        if (!new File(FILE_NAME).exists()) {
-            return;
-        }
+        // Load every saved vehicle from the database into memory
+        String sql = "SELECT * FROM vehicles";
 
-        try (BufferedReader in = new BufferedReader(new FileReader(FILE_NAME))) {
-            String line;
+        try (Connection c = Database.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery()){
 
-            while ((line = in.readLine()) != null) {
-                String[] parts = line.split(",", -1);
-                if (parts.length != 7) continue;
-
-                try {
-                    String make = parts[0];
-                    String model = parts[1];
-                    String year = parts[2];
-                    String vehicleId = parts[3];
-                    String power = parts[4];
-                    String ownerId = parts[5];
-                    String residency = parts[6];
+                while(rs.next()) {
+                    String vehicleId = rs.getString("vehicle_id");
 
                     Vehicle v = new Vehicle(
-                            make,
-                            model,
-                            Integer.parseInt(year),
+                            rs.getString("make"),
+                            rs.getString("model"),
+                            rs.getInt("year"),
                             vehicleId,
-                            Double.parseDouble(power.trim()),
-                            ownerId,
-                            Double.parseDouble(residency.trim())
+                            rs.getDouble("computation_power"),
+                            rs.getString("owner"),
+                            rs.getDouble("residency")
                     );
 
                     v.setVehicleId(vehicleId);
                     v.setAvailability(true);
                     vehicles.put(key(vehicleId), v);
-
-                } catch (NumberFormatException e) {
-                    System.err.println("Skipping corrupted data line (invalid numeric format)" + line);
                 }
-            }
-
-        } catch (IOException e) {
-            System.err.println("Error loading vehicles." + e.getMessage());
+        } catch (SQLException e){
+                System.err.println("Error loading vehicles: " + e.getMessage());
         }
     }
 
     private boolean saveVehicle(Vehicle v) {
-        try (BufferedWriter out = new BufferedWriter(new FileWriter(FILE_NAME, true))) {
-            String line = String.join(
-                    ",",
-                    v.getMake(),
-                    v.getModel(),
-                    String.valueOf(v.getYear()),
-                    v.getVehicleId(),
-                    String.valueOf(v.getComputationPower()),
-                    v.getOwnerId(),
-                    String.valueOf(v.getResidency())
-            );
+        String sql = "INSERT INTO vehicles "
+                + "(vehicle_id, make, model, year, computation_power, owner, residency) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-            out.write(line);
-            out.newLine();
+        try (Connection c = Database.getConnection();
+            PreparedStatement ps = c.prepareStatement(sql)){
+            ps.setString(1, v.getVehicleId());
+            ps.setString(2, v.getMake());
+            ps.setString(3, v.getModel());
+            ps.setInt(4, v.getYear());
+            ps.setDouble(5, v.getComputationPower());
+            ps.setString(6, v.getOwnerId());
+            ps.setDouble(7, v.getResidency());
+
+            ps.executeUpdate();
             return true;
-        } catch (IOException e) {
-            System.err.println("Error saving vehicles." + e.getMessage());
+        } catch (SQLException e){
+            System.err.println("Error saving vehicle. " + e.getMessage());
             return false;
+
         }
     }
 
