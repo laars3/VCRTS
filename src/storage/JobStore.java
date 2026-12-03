@@ -122,60 +122,6 @@ public final class JobStore {
         }
     }
 
-    // owner can edit a job only while it is still pending
-    public boolean updateJob(User user, String id, String type, String duration, String deadline) {
-        if (!users.isAuthenticated(user)) {
-            return false;
-        }
-        if (!InputValidator.validJob(id, type, duration, deadline)) {
-            return false;
-        }
-
-        Job old = jobs.get(key(id));
-        if (!canModifyJob(user, old)) {
-            return false;
-        }
-        if (!"Pending".equals(old.getStatus())) {
-            return false;
-        }
-
-        double hours = Double.parseDouble(duration.trim());
-        Job updated = new Job(old.getId(), old.getOwnerId(), type, hours, deadline,
-                old.getPriority(), old.getStatus());
-        if (!updateJob(updated)) return false;
-
-        jobs.put(key(id), updated);
-        return true;
-    }
-
-    // Update the editable fields of an existing pending job.
-    private boolean updateJob(Job job) {
-        String sql = "UPDATE jobs SET type = ?, duration = ?, deadline = ? "
-                + "WHERE id = ? AND owner = ? AND status = ?";
-
-        try (Connection connection = Database.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, job.getType());
-            statement.setDouble(2, job.getDuration());
-            statement.setString(3, job.getDeadline());
-            statement.setString(4, job.getId());
-            statement.setString(5, job.getOwnerId());
-            statement.setString(6, job.getStatus());
-
-            if (statement.executeUpdate() == 1) {
-                return true;
-            }
-
-            System.err.println("Job was not updated in database: "
-                    + job.getId());
-            return false;
-        } catch (SQLException e) {
-            System.err.println("Error updating job in database: "
-                    + e.getMessage());
-            return false;
-        }
-    }
-
     // finds one job, null if not found or the user can't see it
     public Job getJob(User user, String id) {
         if (!users.isAuthenticated(user)) {

@@ -7,8 +7,8 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-// opens a connection to the vcrts database, login details come from db.properties !!!!! don't commit this file, each person has to create their own, see the group chat
-
+// opens a connection to the vcrts database
+// login details come from db.properties, each person makes their own (it's in .gitignore)
 public class Database {
     private static final String FILE_NAME = "db.properties";
 

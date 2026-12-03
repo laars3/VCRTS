@@ -116,44 +116,6 @@ public final class VehicleStore {
         return true;
     }
 
-    public boolean updateVehicle(User user, String id,
-            String make, String model, String year,
-            String power, String residency) {
-
-        if (!users.isAuthenticated(user)
-                || !InputValidator.validVehicle(
-                        id, make, model, year, power, residency)) {
-            return false;
-        }
-
-        Vehicle old = vehicles.get(key(id));
-
-        if (!AccessControl.canModifyVehicle(user, old)) {
-            return false;
-        }
-
-        Vehicle replacement = new Vehicle(
-                make.trim(),
-                model.trim(),
-                Integer.parseInt(year.trim()),
-                old.getLicensePlate(),
-                Double.parseDouble(power.trim()),
-                old.getOwnerId(),
-                Double.parseDouble(residency.trim())
-        );
-
-        replacement.setVehicleId(old.getVehicleId());
-        replacement.setAvailability(old.isAvailable());
-        replacement.setScheduleKnown(old.isScheduleKnown());
-        replacement.setArrivalTime(old.getArrivalTime());
-        replacement.setDepartureTime(old.getDepartureTime());
-
-        if (!saveVehicle(replacement)) return false;
-
-        vehicles.put(key(id), replacement);
-        return true;
-    }
-
     public Vehicle getVehicle(User user, String id) {
         if (!users.isAuthenticated(user)
                 || !InputValidator.hasText(id)) {
