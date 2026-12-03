@@ -426,7 +426,7 @@ class RegistrationFrame extends JFrame {
 
             ownerFrame.refreshTable();
 
-            JOptionPane.showMessageDialog(
+            Popup.show(
                     this,
                     "Vehicle registration accepted!",
                     "Approved",
@@ -450,7 +450,7 @@ class RegistrationFrame extends JFrame {
     // Helper method for error messages.
     private void showError(String message) {
 
-        JOptionPane.showMessageDialog(
+        Popup.show(
                 this,
                 message,
                 "Invalid Vehicle",

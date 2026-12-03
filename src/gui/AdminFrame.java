@@ -158,7 +158,7 @@ public class AdminFrame extends JFrame {
 
         if (!server.getPending().contains(request)) {
 
-            JOptionPane.showMessageDialog(
+            Popup.show(
                     this, "This request has already been handled.");
 
             loadLog();
@@ -190,7 +190,7 @@ public class AdminFrame extends JFrame {
 
         loadLog();
 
-        JOptionPane.showMessageDialog(
+        Popup.show(
                 this, "Request " + request.getId() + ": " + status);
     }
 
@@ -201,7 +201,7 @@ public class AdminFrame extends JFrame {
 
         if (selectedRow == -1) {
 
-            JOptionPane.showMessageDialog(
+            Popup.show(
                     this, "Please select a pending request first.");
 
             return null;
@@ -212,7 +212,7 @@ public class AdminFrame extends JFrame {
 
         if (modelRow < 0 || modelRow >= displayedRequests.size()) {
 
-            JOptionPane.showMessageDialog(
+            Popup.show(
                     this, "Unable to find the selected request.");
 
             return null;
@@ -430,7 +430,7 @@ public class AdminFrame extends JFrame {
 
             if (jobs.isEmpty()) {
 
-                JOptionPane.showMessageDialog(
+                Popup.show(
                         AdminFrame.this,
                         "No jobs have been submitted yet");
 

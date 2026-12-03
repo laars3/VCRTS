@@ -62,7 +62,7 @@ public class StartFrame extends JFrame {
             User user = userStore.authenticate(username, password);
 
             if (user == null) {
-                JOptionPane.showMessageDialog(
+                Popup.show(
                         StartFrame.this,
                         "Wrong username or password");
                 return;
@@ -83,7 +83,7 @@ public class StartFrame extends JFrame {
                 frame = new AdminFrame(StartFrame.this, (VCController) user,
                         userStore, vehicleStore, jobStore, server);
             } else {
-                JOptionPane.showMessageDialog(
+                Popup.show(
                         StartFrame.this,
                         "No view for this account yet");
                 return;

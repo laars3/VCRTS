@@ -131,7 +131,7 @@ public class CreateAccountFrame extends JFrame {
 
             // Saves the account for this run of the app.
             userStore.addUser(new User(username, password, role));
-            JOptionPane.showMessageDialog(CreateAccountFrame.this,
+            Popup.show(CreateAccountFrame.this,
                     "Account created. You can now log in.", "Account Created",
                     JOptionPane.INFORMATION_MESSAGE);
             dispose();
@@ -140,7 +140,7 @@ public class CreateAccountFrame extends JFrame {
 
     // Shows an error and leaves the form open.
     private void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "Check Account Details",
+        Popup.show(this, message, "Check Account Details",
                 JOptionPane.ERROR_MESSAGE);
     }
 

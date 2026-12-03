@@ -476,7 +476,7 @@ class JobSubmissionFrame extends JFrame {
 
             clientFrame.refreshTable();
 
-            JOptionPane.showMessageDialog(
+            Popup.show(
                     this,
                     "Job accepted!",
                     "Approved",
@@ -499,7 +499,7 @@ class JobSubmissionFrame extends JFrame {
     // Helper method to display errors.
     private void showError(String message) {
 
-        JOptionPane.showMessageDialog(
+        Popup.show(
                 this,
                 message,
                 "Invalid Job",
