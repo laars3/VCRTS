@@ -10,7 +10,8 @@ CREATE TABLE IF NOT EXISTS jobs (
     duration DOUBLE NOT NULL,              -- estimated hours needed
     deadline VARCHAR(20) NOT NULL,         -- due date (MM/dd/yyyy)
     priority INT NOT NULL,                 -- priority level (1 = highest)
-    status VARCHAR(30) NOT NULL            -- approval status (e.g., Accepted)
+    status VARCHAR(30) NOT NULL,           -- approval status (e.g., Accepted)
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP  -- filled in by mysql when the row is inserted
     );
 
 -- Stores registered vehicles; uses vehicle_id as the primary key to prevent duplicate vehicles
@@ -21,5 +22,6 @@ CREATE TABLE IF NOT EXISTS vehicles (
     year INT NOT NULL,                     -- model year
     computation_power DOUBLE NOT NULL,     -- available computing power
     owner VARCHAR(100) NOT NULL,           -- vehicle owner username
-    residency DOUBLE NOT NULL              -- available hours in the cloud
+    residency DOUBLE NOT NULL,             -- available hours in the cloud
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP  -- filled in by mysql when the row is inserted
 );
