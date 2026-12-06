@@ -175,6 +175,7 @@ class RegistrationFrame extends JFrame {
     private final VehicleStore vehicleStore;
     private final OwnerFrame ownerFrame;
 
+    private JTextField ownerIdField;
     private JTextField vehicleIdField;
     private JTextField manufacturerField;
     private JTextField modelField;
@@ -203,6 +204,11 @@ class RegistrationFrame extends JFrame {
     // Helper method for text fields.
     private void createTextFields() {
 
+        // the owner is whoever is logged in, so it can't be changed
+        ownerIdField = new JTextField(20);
+        ownerIdField.setText(currentUser.getUsername());
+        ownerIdField.setEditable(false);
+
         vehicleIdField = new JTextField(20);
         manufacturerField = new JTextField(20);
         modelField = new JTextField(20);
@@ -227,6 +233,9 @@ class RegistrationFrame extends JFrame {
     private void createPanel() {
 
         JPanel fields = new JPanel(new GridLayout(0, 2, 5, 5));
+
+        fields.add(new JLabel("Owner ID:"));
+        fields.add(ownerIdField);
 
         fields.add(new JLabel("Vehicle ID:"));
         fields.add(vehicleIdField);
