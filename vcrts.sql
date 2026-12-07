@@ -1,27 +1,46 @@
--- Creates the VCTRS database and tables for Milestone 6 (replaces local .CSV files from prev milestones)
+
+-- Creates the VCRTS database and tables for Milestone 6
+-- Stores jobs and vehicles using MySQL instead of CSV files
+
 CREATE DATABASE IF NOT EXISTS vcrts;
 USE vcrts;
 
--- Stores accepted jobs; uses id as the primary key to prevent duplicate job IDs
+-- Stores accepted jobs
+-- Uses id as the primary key to prevent duplicate job IDs
 CREATE TABLE IF NOT EXISTS jobs (
-    id VARCHAR(50) PRIMARY KEY,            -- job ID
-    owner VARCHAR(100) NOT NULL,           -- client/job owner username
-    type VARCHAR(100) NOT NULL,            -- type of computing task
-    duration DOUBLE NOT NULL,              -- estimated hours needed
-    deadline VARCHAR(20) NOT NULL,         -- due date (MM/dd/yyyy)
-    priority INT NOT NULL,                 -- priority level (1 = highest)
-    status VARCHAR(30) NOT NULL,           -- approval status (e.g., Accepted)
-    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP  -- filled in by mysql when the row is inserted
-    );
+    id VARCHAR(50) PRIMARY KEY,
+    owner VARCHAR(100) NOT NULL,
+    type VARCHAR(100) NOT NULL,
+    duration DOUBLE NOT NULL,
+    deadline VARCHAR(20) NOT NULL,
+    priority INT NOT NULL,
+    status VARCHAR(30) NOT NULL,
 
--- Stores registered vehicles; uses vehicle_id as the primary key to prevent duplicate vehicles
-CREATE TABLE IF NOT EXISTS vehicles (
-    vehicle_id VARCHAR(50) PRIMARY KEY,    -- vehicle ID
-    make VARCHAR(100) NOT NULL,            -- manufacturer
-    model VARCHAR(100) NOT NULL,           -- vehicle model
-    year INT NOT NULL,                     -- model year
-    computation_power DOUBLE NOT NULL,     -- available computing power
-    owner VARCHAR(100) NOT NULL,           -- vehicle owner username
-    residency DOUBLE NOT NULL,             -- available hours in the cloud
-    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP  -- filled in by mysql when the row is inserted
+    -- Automatically records the date and time
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Stores registered vehicles
+-- Uses vehicle_id as the primary key to prevent duplicate vehicles
+CREATE TABLE IF NOT EXISTS vehicles (
+    vehicle_id VARCHAR(50) PRIMARY KEY,
+    make VARCHAR(100) NOT NULL,
+    model VARCHAR(100) NOT NULL,
+    year INT NOT NULL,
+    computation_power DOUBLE NOT NULL,
+    owner VARCHAR(100) NOT NULL,
+    residency DOUBLE NOT NULL,
+
+    -- Automatically records the date and time
+    submitted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Display all jobs, newest submissions first
+SELECT *
+FROM jobs
+ORDER BY submitted_at DESC;
+
+-- Display all vehicles, newest registrations first
+SELECT *
+FROM vehicles
+ORDER BY submitted_at DESC;
